@@ -1,0 +1,78 @@
+name: Build iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned iOS package
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Flutter project
+        run: |
+          if [[ ! -f mobile/flutter/pubspec.yaml ]]; then
+            echo "::error::Flutter project not found at mobile/flutter. Create the Flutter project first."
+            exit 1
+          fi
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show toolchain versions
+        run: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+
+      - name: Install Flutter dependencies
+        working-directory: mobile/flutter
+        run: flutter pub get
+
+      - name: Analyze and test
+        working-directory: mobile/flutter
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build iOS app without code signing
+        working-directory: mobile/flutter
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        working-directory: mobile/flutter
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          OUTPUT_DIR="build/ios/ipa"
+          test -d "$APP_PATH"
+          rm -rf "$OUTPUT_DIR/Payload"
+          mkdir -p "$OUTPUT_DIR/Payload"
+          ditto "$APP_PATH" "$OUTPUT_DIR/Payload/Runner.app"
+          (
+            cd "$OUTPUT_DIR"
+            ditto -c -k --sequesterRsrc --keepParent Payload CardDealer-unsigned.ipa
+          )
+          test -s "$OUTPUT_DIR/CardDealer-unsigned.ipa"
+          echo "Created unsigned IPA: $OUTPUT_DIR/CardDealer-unsigned.ipa"
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CardDealer-iOS-unsigned-${{ github.run_number }}
+          path: mobile/flutter/build/ios/ipa/CardDealer-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7

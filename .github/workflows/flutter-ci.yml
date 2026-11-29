@@ -1,0 +1,84 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/flutter/**"
+      - ".github/workflows/flutter-ci.yml"
+  pull_request:
+    paths:
+      - "mobile/flutter/**"
+      - ".github/workflows/flutter-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Analyze, test and build Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check whether Flutter project exists
+        id: project
+        shell: bash
+        run: |
+          if [[ -f mobile/flutter/pubspec.yaml ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Flutter project not created yet. Flutter CI steps are skipped."
+          fi
+
+      - name: Set up Flutter
+        if: steps.project.outputs.exists == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show Flutter version
+        if: steps.project.outputs.exists == 'true'
+        run: flutter --version
+
+      - name: Install dependencies
+        if: steps.project.outputs.exists == 'true'
+        working-directory: mobile/flutter
+        run: flutter pub get
+
+      - name: Check formatting
+        if: steps.project.outputs.exists == 'true'
+        working-directory: mobile/flutter
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        if: steps.project.outputs.exists == 'true'
+        working-directory: mobile/flutter
+        run: flutter analyze
+
+      - name: Run tests
+        if: steps.project.outputs.exists == 'true'
+        working-directory: mobile/flutter
+        run: flutter test
+
+      - name: Build Android debug APK
+        if: steps.project.outputs.exists == 'true'
+        working-directory: mobile/flutter
+        run: flutter build apk --debug
+
+      - name: Upload Android debug APK
+        if: steps.project.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CardDealer-android-debug-${{ github.run_number }}
+          path: mobile/flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

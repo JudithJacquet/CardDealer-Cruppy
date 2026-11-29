@@ -1,0 +1,73 @@
+name: ESP32 Firmware CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/esp32/**"
+      - ".github/workflows/firmware-ci.yml"
+  pull_request:
+    paths:
+      - "firmware/esp32/**"
+      - ".github/workflows/firmware-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile ESP32 firmware with PlatformIO
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check whether PlatformIO project exists
+        id: project
+        shell: bash
+        run: |
+          if [[ -f firmware/esp32/platformio.ini ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PlatformIO project not created yet. Firmware CI steps are skipped."
+          fi
+
+      - name: Set up Python
+        if: steps.project.outputs.exists == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO packages
+        if: steps.project.outputs.exists == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+          key: platformio-${{ runner.os }}-${{ hashFiles('firmware/esp32/platformio.ini') }}
+          restore-keys: |
+            platformio-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        if: steps.project.outputs.exists == 'true'
+        run: python -m pip install --upgrade platformio
+
+      - name: Compile firmware
+        if: steps.project.outputs.exists == 'true'
+        run: pio run --project-dir firmware/esp32
+
+      - name: Upload firmware binary
+        if: steps.project.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CardDealer-ESP32-firmware-${{ github.run_number }}
+          path: firmware/esp32/.pio/build/*/firmware.bin
+          if-no-files-found: error
+          retention-days: 14

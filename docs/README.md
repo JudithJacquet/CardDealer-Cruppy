@@ -1,9 +1,15 @@
-# Documentación
+# Documentación técnica CardDealer
 
-Colocar aquí las versiones aprobadas de:
+Esta carpeta reúne los documentos de referencia del proyecto.
 
-- Especificación del protocolo BLE v1.0 (PDF).
-- Diccionario del protocolo BLE v1.0 (XLSX).
-- Diagramas de arquitectura y decisiones técnicas posteriores.
+## Documentos
 
-No reemplazar documentos aprobados sin registrar una nueva versión y su motivo.
+- `Especificacion_Protocolo_BLE_v1_0.pdf`: especificación del protocolo BLE v1.0.
+- `Diccionario_Protocolo_BLE_v1_0.xlsx`: catálogo de decisiones, UUID, comandos, mensajes, eventos, errores y pruebas.
+- `Diseno_HFSM_Firmware_Mezclador_Repartidor_v1.0.pdf`: diseño de la máquina de estados del firmware.
+- `Especificacion_Funcional_Mezclador_Repartidor_v1.0.pdf`: comportamiento funcional del sistema.
+- `Guia_Flutter_BLE_ESP32.pdf`: guía de integración de la aplicación Flutter con el ESP32.
+
+## Regla de uso
+
+Estos documentos son referencias del proyecto. Si se detecta una contradicción, no modificar silenciosamente el código ni los documentos: informar la contradicción y solicitar una decisión antes de cambiar el diseño.

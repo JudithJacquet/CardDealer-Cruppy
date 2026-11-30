@@ -38,7 +38,7 @@ AGENTS.md            Instrucciones permanentes para Codex
 5. Instalar Android Studio únicamente para Android SDK/emulador, si se necesita.
 6. Instalar la extensión oficial de Codex e iniciar sesión con la cuenta de ChatGPT.
 7. Autenticarse en GitHub con la cuenta que será propietaria del repositorio.
-8. Clonar este repositorio y abrir la carpeta raíz `CardDealer`.
+8. Clonar este repositorio y abrir [CardDealer.code-workspace](CardDealer.code-workspace) en VS Code.
 
 ## GitHub Actions
 

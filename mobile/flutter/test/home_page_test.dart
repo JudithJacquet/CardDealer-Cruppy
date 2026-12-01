@@ -5,8 +5,11 @@ import 'package:carddealer/features/home/bloc/home_bloc.dart';
 import 'package:carddealer/features/home/data/home_demo_data.dart';
 import 'package:carddealer/features/home/models/demo_game.dart';
 import 'package:carddealer/features/home/models/game_session.dart';
+import 'package:carddealer/features/home/presentation/current_game_page.dart';
+import 'package:carddealer/features/home/presentation/game_setup_page.dart';
 import 'package:carddealer/features/home/presentation/widgets/game_widgets.dart';
 import 'package:carddealer/features/home/repository/home_repository.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,9 +27,16 @@ void main() {
     await tester.tap(find.text('Preparar partida'));
     await tester.pumpAndSettle();
 
-    final second = find.widgetWithText(ChoiceChip, 'Todas por jugador');
-    final first = find.widgetWithText(ChoiceChip, 'Carta por carta');
-    await tester.scrollUntilVisible(second, 250);
+    final second = find.byKey(const ValueKey(DealDistribution.groupedByPlayer),);
+    final first = find.byKey(const ValueKey(DealDistribution.roundRobin),);
+
+    expect(first, findsOneWidget);
+    expect(second, findsOneWidget);
+    final scrollable = find.ancestor(of: second, matching: find.byType(Scrollable),);
+
+    expect(scrollable, findsOneWidget);
+    await tester.ensureVisible(second);
+    await tester.pumpAndSettle();
     final firstBefore = tester.getTopLeft(first);
     final secondBefore = tester.getTopLeft(second);
     await tester.tap(second);
@@ -171,63 +181,102 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const CardDealerApp(homeRepository: HomeRepository(data: HomeDemoData())),
+      CardDealerApp(homeRepository: _ControlledDrawRepository()),
     );
 
     expect(find.text('Nueva partida'), findsOneWidget);
     await tester.tap(find.text('Preparar partida'));
     await tester.pumpAndSettle();
 
+    final setup = find.byType(GameSetupPage);
+    final bloc = BlocProvider.of<HomeBloc>(tester.element(setup));
+    final truco = find.widgetWithText(GameOptionCard, 'Truco paraguayo');
+    await tester.ensureVisible(truco);
+    await tester.pumpAndSettle();
+    await tester.tap(truco);
+    await tester.pumpAndSettle();
+
     final summary = find.byType(GameSummary);
     expect(summary, findsNothing);
 
-    await tester.tap(find.widgetWithText(GameOptionCard, 'Truco paraguayo'));
-    await tester.pump();
-
-    expect(summary, findsNothing);
+    Future<void> revealInPage(Finder page, Finder target) async {
+      final scrollable = find.descendant(
+        of: page,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable && widget.axisDirection == AxisDirection.down,
+          description: 'vertical page scrollable',
+        ),
+      );
+      expect(scrollable, findsOneWidget);
+      await tester.scrollUntilVisible(target, 200, scrollable: scrollable);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+    }
 
     final continueButton = find.text('Continuar');
-    await tester.ensureVisible(continueButton);
+    await revealInPage(setup, continueButton);
     await tester.tap(continueButton);
     await tester.pumpAndSettle();
-
-    expect(find.text('Tu partida está lista'), findsOneWidget);
     expect(
       find.descendant(of: summary, matching: find.text('3')),
       findsOneWidget,
     );
     final confirmButton = find.text('Confirmar · Solo repartir');
     expect(confirmButton, findsOneWidget);
-    expect(find.text('Reparto simulado en curso'), findsNothing);
+
+    Future<GameSession> waitForCompletedDeal(int activityCount) async {
+      await tester.pumpAndSettle();
+      final session = bloc.state.currentSession;
+      expect(session, isNotNull);
+      expect(session!.activity, hasLength(activityCount));
+      expect(session.execution.phase, OperationPhase.complete);
+      expect(
+        session.activity.last.result.dealtCards,
+        session.configuration.game.totalCards,
+      );
+      return session;
+    }
 
     await tester.ensureVisible(confirmButton);
-    await tester.tap(confirmButton);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+    await tester.tap(confirmButton);
+    final started = await waitForCompletedDeal(1);
 
-    expect(find.text('Partida actual'), findsOneWidget);
-    expect(find.text('Disponible'), findsOneWidget);
+    final currentGame = find.byType(CurrentGamePage);
+    expect(currentGame, findsOneWidget);
+    final available = find.descendant(
+      of: currentGame,
+      matching: find.text('Disponible'),
+    );
+    expect(available, findsOneWidget);
 
     final newDeal = find.text('Repartir');
-    await tester.scrollUntilVisible(newDeal, 200);
+    await revealInPage(currentGame, newDeal);
     await tester.tap(newDeal);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Simular reparto'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+    final simulateDeal = find.text('Simular reparto');
+    expect(simulateDeal.hitTestable(), findsOneWidget);
+    await tester.tap(simulateDeal);
+    final completed = await waitForCompletedDeal(2);
 
-    expect(find.text('Partida actual'), findsOneWidget);
+    expect(completed.activity.last.kind, GameActivityKind.round);
+    expect(completed.startedAt, started.startedAt);
+    expect(currentGame, findsOneWidget);
     expect(find.text('Preparar partida'), findsNothing);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Retomar partida'));
+    final resume = find.text('Retomar partida');
+    expect(resume, findsOneWidget);
+    await tester.ensureVisible(resume);
+    await tester.pumpAndSettle();
+    await tester.tap(resume);
     await tester.pumpAndSettle();
 
-    expect(find.text('Partida actual'), findsOneWidget);
-    expect(find.text('Disponible'), findsOneWidget);
+    expect(currentGame, findsOneWidget);
+    expect(available, findsOneWidget);
+    expect(bloc.state.currentSession, same(completed));
   });
 }
 

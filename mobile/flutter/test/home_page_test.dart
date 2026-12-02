@@ -27,12 +27,15 @@ void main() {
     await tester.tap(find.text('Preparar partida'));
     await tester.pumpAndSettle();
 
-    final second = find.byKey(const ValueKey(DealDistribution.groupedByPlayer),);
-    final first = find.byKey(const ValueKey(DealDistribution.roundRobin),);
+    final second = find.byKey(const ValueKey(DealDistribution.groupedByPlayer));
+    final first = find.byKey(const ValueKey(DealDistribution.roundRobin));
 
     expect(first, findsOneWidget);
     expect(second, findsOneWidget);
-    final scrollable = find.ancestor(of: second, matching: find.byType(Scrollable),);
+    final scrollable = find.ancestor(
+      of: second,
+      matching: find.byType(Scrollable),
+    );
 
     expect(scrollable, findsOneWidget);
     await tester.ensureVisible(second);
@@ -204,7 +207,8 @@ void main() {
         of: page,
         matching: find.byWidgetPredicate(
           (widget) =>
-              widget is Scrollable && widget.axisDirection == AxisDirection.down,
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
           description: 'vertical page scrollable',
         ),
       );

@@ -6,8 +6,6 @@ import 'features/home/repository/home_repository.dart';
 
 void main() {
   runApp(
-    const CardDealerApp(
-      homeRepository: HomeRepository(data: HomeDemoData()),
-    ),
+    const CardDealerApp(homeRepository: HomeRepository(data: HomeDemoData())),
   );
 }

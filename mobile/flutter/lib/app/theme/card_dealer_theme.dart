@@ -45,61 +45,63 @@ abstract final class CardDealerTheme {
 
   static final dark = ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: CardDealerColors.lilac,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: CardDealerColors.lilac,
-      onPrimary: CardDealerColors.background,
-      primaryContainer: Color.alphaBlend(
-        CardDealerColors.lilac.withAlpha(32),
-        CardDealerColors.elevatedCard,
-      ),
-      onPrimaryContainer: CardDealerColors.lilacLight,
-      secondary: CardDealerColors.pink,
-      onSecondary: CardDealerColors.background,
-      secondaryContainer: Color.alphaBlend(
-        CardDealerColors.pink.withAlpha(34),
-        CardDealerColors.elevatedCard,
-      ),
-      onSecondaryContainer: CardDealerColors.pinkSoft,
-      surface: CardDealerColors.card,
-      surfaceContainerLow: CardDealerColors.backgroundSecondary,
-      surfaceContainerHigh: CardDealerColors.elevatedCard,
-      onSurface: CardDealerColors.text,
-      onSurfaceVariant: CardDealerColors.textMuted,
-      outlineVariant: CardDealerColors.border,
-    ),
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: CardDealerColors.lilac,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: CardDealerColors.lilac,
+          onPrimary: CardDealerColors.background,
+          primaryContainer: Color.alphaBlend(
+            CardDealerColors.lilac.withAlpha(32),
+            CardDealerColors.elevatedCard,
+          ),
+          onPrimaryContainer: CardDealerColors.lilacLight,
+          secondary: CardDealerColors.pink,
+          onSecondary: CardDealerColors.background,
+          secondaryContainer: Color.alphaBlend(
+            CardDealerColors.pink.withAlpha(34),
+            CardDealerColors.elevatedCard,
+          ),
+          onSecondaryContainer: CardDealerColors.pinkSoft,
+          surface: CardDealerColors.card,
+          surfaceContainerLow: CardDealerColors.backgroundSecondary,
+          surfaceContainerHigh: CardDealerColors.elevatedCard,
+          onSurface: CardDealerColors.text,
+          onSurfaceVariant: CardDealerColors.textMuted,
+          outlineVariant: CardDealerColors.border,
+        ),
     scaffoldBackgroundColor: CardDealerColors.background,
     splashFactory: InkRipple.splashFactory,
     splashColor: CardDealerColors.lilac.withAlpha(34),
     highlightColor: Colors.transparent,
     focusColor: CardDealerColors.lilac.withAlpha(48),
     hoverColor: CardDealerColors.lilac.withAlpha(20),
-    textTheme: const TextTheme(
-      headlineLarge: TextStyle(
-        fontSize: 38,
-        height: 1.1,
-        letterSpacing: -1.4,
-        fontWeight: FontWeight.w700,
-      ),
-      titleLarge: TextStyle(
-        fontSize: 22,
-        height: 1.2,
-        letterSpacing: -0.45,
-        fontWeight: FontWeight.w700,
-      ),
-      titleMedium: TextStyle(
-        fontSize: 16,
-        height: 1.25,
-        fontWeight: FontWeight.w700,
-      ),
-      bodyMedium: TextStyle(fontSize: 14, height: 1.45),
-      labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-    ).apply(
-      bodyColor: CardDealerColors.text,
-      displayColor: CardDealerColors.text,
-    ),
+    textTheme:
+        const TextTheme(
+          headlineLarge: TextStyle(
+            fontSize: 38,
+            height: 1.1,
+            letterSpacing: -1.4,
+            fontWeight: FontWeight.w700,
+          ),
+          titleLarge: TextStyle(
+            fontSize: 22,
+            height: 1.2,
+            letterSpacing: -0.45,
+            fontWeight: FontWeight.w700,
+          ),
+          titleMedium: TextStyle(
+            fontSize: 16,
+            height: 1.25,
+            fontWeight: FontWeight.w700,
+          ),
+          bodyMedium: TextStyle(fontSize: 14, height: 1.45),
+          labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        ).apply(
+          bodyColor: CardDealerColors.text,
+          displayColor: CardDealerColors.text,
+        ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: CardDealerColors.lilac,
@@ -139,7 +141,9 @@ abstract final class CardDealerTheme {
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(overlayColor: interactionOverlay),
     ),
-    navigationBarTheme: NavigationBarThemeData(overlayColor: interactionOverlay),
+    navigationBarTheme: NavigationBarThemeData(
+      overlayColor: interactionOverlay,
+    ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: CardDealerColors.lilac,
       selectionColor: CardDealerColors.lilac.withAlpha(64),

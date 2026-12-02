@@ -18,19 +18,15 @@ class GameConfirmationPage extends StatelessWidget {
           previous.currentSession == null && current.currentSession != null,
       listener: (context, _) {
         if (ModalRoute.of(context)?.isCurrent != true) return;
-        Navigator.of(context).pushAndRemoveUntil(
-          CurrentGamePage.route(),
-          (route) => route.isFirst,
-        );
+        Navigator.of(
+          context,
+        ).pushAndRemoveUntil(CurrentGamePage.route(), (route) => route.isFirst);
       },
       builder: (context, state) {
         return CruppyFlowPage(
           title: 'Confirmar partida',
           children: [
-            Text(
-              'Tu partida está lista',
-              style: theme.textTheme.headlineLarge,
-            ),
+            Text('Tu partida está lista', style: theme.textTheme.headlineLarge),
             const SizedBox(height: 20),
             CruppySplit(
               main: GameSummary(configuration: state.draft, featured: true),

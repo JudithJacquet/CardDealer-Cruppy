@@ -78,7 +78,11 @@ class CruppySplit extends StatelessWidget {
 }
 
 class CruppyFlowPage extends StatelessWidget {
-  const CruppyFlowPage({required this.title, required this.children, super.key});
+  const CruppyFlowPage({
+    required this.title,
+    required this.children,
+    super.key,
+  });
 
   final String title;
   final List<Widget> children;
